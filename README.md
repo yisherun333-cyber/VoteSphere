@@ -69,7 +69,7 @@ User Area and Poll Groupings
 
 As explained above, users can access their own user area to see details of their use of VoteSphere. Polls can also be grouped together, facilitating easy browsing.
 
-What's special about VoteSphere?
+Distinctiveness and Complexity
 
 Rather than just providing an online system for posing questions and allowing others to respond to them, I wanted to develop a system which integrated a range of complementary facilities.
 
