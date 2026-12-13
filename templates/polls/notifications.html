@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Notifications — VoteSphere{% endblock %}
+{% block content %}
+<section class="page-intro editorial-intro"><h1>Your notifications</h1><p>Updates about activity on polls you created and follow.</p></section>
+<div class="notification-list">
+{% for item in notifications %}
+  <div class="notification-item {% if not item.is_read %}unread{% endif %}"><div class="notification-dot" aria-hidden="true"></div><div class="notification-content"><p>{{ item.message }}</p><small>{{ item.created_at|timesince }} ago</small></div><form method="post" action="{% url 'mark_notification_read' item.id %}">{% csrf_token %}<button class="text-link notification-action" type="submit">{% if item.is_read %}Open{% else %}Mark as read →{% endif %}</button></form></div>
+{% empty %}<div class="empty-state notification-empty"><h2>You're all caught up</h2><p>New updates about your polls will appear here.</p><a class="text-link" href="{% url 'poll_list' %}">Explore polls →</a></div>
+{% endfor %}
+</div>
+{% endblock %}

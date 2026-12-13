@@ -1,0 +1,13 @@
+<article class="poll-card">
+  <div class="card-meta">
+    <span class="category-tag">{{ poll.category.name }}</span>
+    <span>{{ poll.created_at|date:"M j" }}</span>
+  </div>
+  <h3><a href="{% url 'poll_detail' poll.id %}">{{ poll.title }}</a></h3>
+  <p>{{ poll.description|default:"Share your perspective on this question."|truncatechars:105 }}</p>
+  <div class="card-bottom">
+    <span>◉ {{ poll.total_votes|default_if_none:poll.vote_count }} vote{{ poll.total_votes|default_if_none:poll.vote_count|pluralize }}</span>
+    <span>{{ poll.get_voting_type_display }}</span>
+  </div>
+  <a class="card-open" href="{% url 'poll_detail' poll.id %}" aria-label="Open poll">→</a>
+</article>

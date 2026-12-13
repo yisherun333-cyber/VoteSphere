@@ -1,0 +1,46 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="VoteSphere — create polls, compare perspectives and take part in community decisions.">
+  <title>{% block title %}VoteSphere{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+  <link rel="stylesheet" href="{% static 'css/editorial.css' %}">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <div class="nav-wrap">
+    <a class="brand" href="{% url 'home' %}" aria-label="VoteSphere home"><span class="brand-vote">Vote</span><span class="brand-sphere">Sphere</span></a>
+    <button class="menu-toggle" id="menuToggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="mainNav">☰</button>
+    <nav class="main-nav" id="mainNav">
+      <a href="{% url 'poll_list' %}">Explore polls</a>
+      {% if user.is_authenticated %}
+        <a href="{% url 'create_poll' %}">Create poll</a>
+        <a href="{% url 'dashboard' %}">Dashboard</a>
+        <a href="{% url 'notifications' %}">Notifications</a>
+        <form class="nav-form" method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="nav-link" type="submit">Log out</button></form>
+      {% else %}
+        <a href="{% url 'login' %}">Log in</a>
+        <a class="nav-cta" href="{% url 'register' %}">Create account</a>
+      {% endif %}
+    </nav>
+  </div>
+</header>
+<main class="page-shell">
+  {% if messages %}<div class="messages" role="status">{% for message in messages %}<div class="message {{ message.tags }}">{{ message }}</div>{% endfor %}</div>{% endif %}
+  {% block content %}{% endblock %}
+</main>
+<footer class="site-footer">
+  <div class="footer-inner">
+    <a class="brand footer-brand" href="{% url 'home' %}" aria-label="VoteSphere home"><span class="brand-vote">Vote</span><span class="brand-sphere">Sphere</span></a>
+    <p>Questions worth considering. Opinions worth hearing. Simple polling for groups, classrooms, and communities.</p>
+    <span>© {% now "Y" %} VoteSphere · CS50W Capstone</span>
+  </div>
+</footer>
+<script src="{% static 'js/app.js' %}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

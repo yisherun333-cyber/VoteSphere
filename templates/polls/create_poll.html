@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Create a poll — VoteSphere{% endblock %}
+{% block content %}
+<section class="create-page">
+  <header class="create-heading"><h1>New poll</h1></header>
+  <div class="create-layout">
+    <aside class="create-guidance"><h2>Writing a clear poll</h2><ul><li>Ask one clear question.</li><li>Give enough context without leading people toward an answer.</li><li>Make each option distinct.</li><li>Check the closing date and visibility.</li></ul><p class="guidance-note">You can include between 2 and 12 answer options.</p></aside>
+    <div class="form-panel editorial-form-panel">
+      <form method="post" class="stack-form create-poll-form">
+        {% csrf_token %}
+        {% if form.non_field_errors %}<div class="field-error" role="alert">{{ form.non_field_errors }}</div>{% endif %}
+        <section class="form-section"><div class="form-section-heading"><span>01</span><div><h2>Question and context</h2><p>Introduce the subject and give voters useful background.</p></div></div>
+          {% for field in form %}{% if field.name == "title" or field.name == "description" or field.name == "category" %}
+            <div class="field-group"><label for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required %} <span aria-hidden="true">*</span>{% endif %}</label>{{ field }}{% if field.help_text %}<small class="field-help">{{ field.help_text }}</small>{% endif %}{% for error in field.errors %}<small class="field-error">{{ error }}</small>{% endfor %}</div>
+          {% endif %}{% endfor %}
+        </section>
+        <section class="form-section"><div class="form-section-heading"><span>02</span><div><h2>Answer options</h2><p>Write one option per line. Add at least two different choices.</p></div></div>
+          {% for field in form %}{% if field.name == "options" %}
+            <div class="field-group"><label for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required %} <span aria-hidden="true">*</span>{% endif %}</label>{{ field }}{% if field.help_text %}<small class="field-help">{{ field.help_text }}</small>{% endif %}{% for error in field.errors %}<small class="field-error">{{ error }}</small>{% endfor %}</div>
+          {% endif %}{% endfor %}
+        </section>
+        <section class="form-section"><div class="form-section-heading"><span>03</span><div><h2>Rules and settings</h2><p>Choose how people can participate and when voting closes.</p></div></div>
+          {% for field in form %}{% if field.name == "voting_type" or field.name == "visibility" or field.name == "ends_at" %}
+            <div class="field-group"><label for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required %} <span aria-hidden="true">*</span>{% endif %}</label>{{ field }}{% if field.help_text %}<small class="field-help">{{ field.help_text }}</small>{% endif %}{% for error in field.errors %}<small class="field-error">{{ error }}</small>{% endfor %}</div>
+          {% endif %}{% endfor %}
+          {% for field in form %}{% if field.name == "allow_comments" %}
+            <div class="checkbox-field">{{ field }}<label for="{{ field.id_for_label }}">{{ field.label }}</label>{% for error in field.errors %}<small class="field-error">{{ error }}</small>{% endfor %}</div>
+          {% endif %}{% endfor %}
+        </section>
+        <button class="button button-primary button-full" type="submit">Publish poll <span aria-hidden="true">→</span></button>
+        <p class="form-footnote">Review your question and settings before publishing.</p>
+      </form>
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -4,4 +4,6 @@ __pycache__/
 .env
 venv/
 .venv/
+staticfiles/
+media/
 .DS_Store

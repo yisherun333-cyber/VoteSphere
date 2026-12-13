@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}VoteSphere — Public opinion, clearly expressed{% endblock %}
+{% block content %}
+<section class="editorial-hero">
+  <div class="editorial-hero-copy">
+    <h1>Ask a question. <em>See where people stand.</em></h1>
+    <p class="hero-description">Create quick polls, gather votes, and see real-time breakdowns from the community.</p>
+    <div class="hero-actions">
+      <a class="button button-primary" href="{% url 'poll_list' %}">Explore polls <span aria-hidden="true">→</span></a>
+      {% if user.is_authenticated %}<a class="button button-light" href="{% url 'create_poll' %}">Create a poll</a>{% else %}<a class="button button-light" href="{% url 'register' %}">Join VoteSphere</a>{% endif %}
+    </div>
+    <p class="hero-note">One account. One vote per poll. A clearer picture of what people think.</p>
+  </div>
+  <aside class="hero-example" aria-label="Example poll preview">
+    <div class="example-top"><span>EXAMPLE QUESTION</span><span class="example-mark">Sample</span></div>
+    <h2>Which skill should schools give more attention to?</h2>
+    <div class="example-answer"><span>Critical thinking</span><span class="example-line"><i style="width:82%"></i></span></div>
+    <div class="example-answer"><span>Digital literacy</span><span class="example-line"><i style="width:64%"></i></span></div>
+    <div class="example-answer"><span>Communication</span><span class="example-line"><i style="width:47%"></i></span></div>
+    <p class="example-foot">Illustrative preview · not live poll results</p>
+  </aside>
+</section>
+<section class="stats-strip editorial-stats" aria-label="VoteSphere activity">
+  <div><strong>{{ stats.polls }}</strong><span>Public polls</span></div>
+  <div><strong>{{ stats.votes }}</strong><span>Votes recorded</span></div>
+  <div><strong>{{ stats.members }}</strong><span>Poll creators</span></div>
+</section>
+<section class="section-block editorial-section">
+  <div class="section-heading"><div><p class="eyebrow">Browse topics</p><h2>Explore by category</h2></div><a class="text-link" href="{% url 'poll_list' %}">All categories →</a></div>
+  <div class="category-grid">
+    {% for category in categories %}
+      <a class="category-card" href="{% url 'poll_list' %}?category={{ category.id }}">
+        <span class="category-name"><b>{{ category.name }}</b><small>{{ category.poll_total }} poll{{ category.poll_total|pluralize }}</small></span><span class="category-arrow" aria-hidden="true">→</span>
+      </a>
+    {% empty %}<div class="empty-state">Categories will appear here when an administrator adds them.</div>{% endfor %}
+  </div>
+</section>
+<section class="section-block editorial-section">
+  <div class="section-heading"><div><p class="eyebrow">Popular with readers</p><h2>Trending polls</h2></div><a class="text-link" href="{% url 'poll_list' %}?sort=popular">View trending →</a></div>
+  <div class="poll-grid">{% for poll in trending_polls %}{% include "polls/partials/poll_card.html" with poll=poll %}{% empty %}<div class="empty-state">No public polls are trending yet. You can start the first one.</div>{% endfor %}</div>
+</section>
+<section class="section-block editorial-section">
+  <div class="section-heading"><div><p class="eyebrow">Recently published</p><h2>New questions</h2></div><a class="text-link" href="{% url 'poll_list' %}">Browse all polls →</a></div>
+  <div class="poll-grid">{% for poll in latest_polls %}{% include "polls/partials/poll_card.html" with poll=poll %}{% empty %}<div class="empty-state">There are no public polls yet.</div>{% endfor %}</div>
+</section>
+{% endblock %}

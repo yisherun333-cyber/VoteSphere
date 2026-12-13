@@ -1,0 +1,178 @@
+{% extends "base.html" %}
+{% block title %}{{ poll.title }} — VoteSphere{% endblock %}
+{% block content %}
+<div class="breadcrumb"><a href="{% url 'poll_list' %}">Explore</a><span>/</span><span>{{ poll.category.name }}</span></div>
+<section class="detail-layout">
+  <div class="detail-main">
+    <div class="detail-kicker">
+      <span class="category-tag">{{ poll.category.name }}</span>
+      <span class="status-tag {% if poll.is_open %}status-open{% else %}status-closed{% endif %}">{% if poll.is_open %}● Accepting votes{% else %}Poll closed{% endif %}</span>
+    </div>
+    <h1 class="detail-title">{{ poll.title }}</h1>
+    {% if poll.description %}<p class="detail-description">{{ poll.description|linebreaksbr }}</p>{% endif %}
+    <div class="poll-byline">
+      <span>Created by <b>{{ poll.creator.username }}</b></span>
+      <span>{{ poll.created_at|date:"M j, Y" }}</span>
+      <span>{{ poll.get_voting_type_display }}</span>
+    </div>
+
+    {% if user_vote %}
+      <div class="notice notice-success">✓ Your vote has been recorded. You can see the current results below.</div>
+    {% elif poll.is_open %}
+      {% if user.is_authenticated %}
+        <form method="post" action="{% url 'cast_vote' poll.id %}" class="vote-panel" id="voteForm">
+          {% csrf_token %}
+          <div class="panel-heading">
+            <div><span class="eyebrow">HAVE YOUR SAY</span><h2>Cast your vote</h2></div>
+            <span class="selection-hint">{% if poll.voting_type == "single" %}Choose one{% elif poll.voting_type == "multiple" %}Choose all that apply{% else %}Rank your choices{% endif %}</span>
+          </div>
+          <div class="option-list">
+            {% for option in options %}
+              <label class="vote-option">
+                {% if poll.voting_type == "single" %}
+                  <input type="radio" name="option_ids" value="{{ option.id }}" required>
+                {% elif poll.voting_type == "multiple" %}
+                  <input type="checkbox" name="option_ids" value="{{ option.id }}">
+                {% else %}
+                  <span class="rank-label">{{ forloop.counter }}</span>
+                  <span class="rank-text">{{ option.text }}</span>
+                  <select name="ranked_option" class="rank-select" data-option="{{ option.id }}">
+                    <option value="">Skip</option>
+                    {% for number in options %}<option value="{{ option.id }}:{{ forloop.counter }}">{{ forloop.counter }}</option>{% endfor %}
+                  </select>
+                {% endif %}
+                {% if poll.voting_type != "ranked" %}<span class="option-text">{{ option.text }}</span><span class="option-check"></span>{% endif %}
+              </label>
+            {% endfor %}
+          </div>
+          {% if poll.voting_type == "ranked" %}<p class="field-help">Assign a unique rank to each option you want to rank. Ranks must start at 1.</p>{% endif %}
+          <button class="button button-primary button-full" type="submit">Submit vote</button>
+        </form>
+      {% else %}
+        <div class="notice">Please <a href="{% url 'login' %}?next={{ request.path|urlencode }}">log in</a> or <a href="{% url 'register' %}">create an account</a> to vote.</div>
+      {% endif %}
+    {% else %}
+      <div class="notice">Voting is closed for this poll. Explore the results below.</div>
+    {% endif %}
+
+    <section class="results-panel">
+      <div class="panel-heading">
+        <div><h2>Current results</h2></div>
+        <span class="vote-total">{{ total_votes }} vote{{ total_votes|pluralize }}</span>
+      </div>
+      {% if total_votes %}
+        <div class="chart-wrap"><canvas id="resultsChart" aria-label="Poll results chart"></canvas></div>
+        <div class="result-list">
+          {% for item in chart_data %}
+            <div class="result-row">
+              <div class="result-label"><span>{{ item.label }}</span><b>{{ item.percentage|floatformat:1 }}%</b></div>
+              <div class="result-track"><i style="width:{{ item.percentage }}%"></i></div>
+              {% if poll.voting_type == "ranked" %}
+                <small>{{ item.score }} rank point{{ item.score|pluralize }} · {{ item.votes }} ranking{{ item.votes|pluralize }}</small>
+              {% else %}
+                <small>{{ item.votes }} selection{{ item.votes|pluralize }}</small>
+              {% endif %}
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="empty-inline">No votes yet. Be the first to participate.</div>
+      {% endif %}
+    </section>
+
+    {% if poll.allow_comments %}
+      <section class="discussion-panel">
+        <div class="panel-heading">
+          <div><h2>Comments</h2></div>
+          <span class="vote-total">{{ comments|length }} comment{{ comments|length|pluralize }}</span>
+        </div>
+        {% if user.is_authenticated %}
+          <form method="post" action="{% url 'add_comment' poll.id %}" class="comment-form">
+            {% csrf_token %}
+            {{ comment_form.body }}
+            <button class="button button-primary" type="submit">Add comment</button>
+          </form>
+        {% else %}
+          <p class="muted-copy"><a href="{% url 'login' %}">Log in</a> to join the discussion.</p>
+        {% endif %}
+        <div class="comment-list">
+          {% for comment in comments %}
+            <article class="comment">
+              <div class="avatar">{{ comment.author.username|first|upper }}</div>
+              <div>
+                <div class="comment-meta"><b>{{ comment.author.username }}</b><span>{{ comment.created_at|timesince }} ago</span></div>
+                <p>{{ comment.body|linebreaksbr }}</p>
+              </div>
+            </article>
+          {% empty %}
+            <p class="empty-inline">No comments yet—share your reasoning below.</p>
+          {% endfor %}
+        </div>
+      </section>
+    {% endif %}
+  </div>
+
+  <aside class="detail-sidebar">
+    <div class="side-card">
+      <span class="eyebrow">POLL SNAPSHOT</span>
+      <div class="side-stat"><strong>{{ total_votes }}</strong><span>Total votes</span></div>
+      <div class="side-divider"></div>
+      <div class="side-line"><span>Category</span><b>{{ poll.category.name }}</b></div>
+      <div class="side-line"><span>Options</span><b>{{ options|length }}</b></div>
+      <div class="side-line"><span>Voting type</span><b>{{ poll.get_voting_type_display }}</b></div>
+      <div class="side-line"><span>Closes</span><b>{% if poll.ends_at %}{{ poll.ends_at|date:"M j, Y" }}{% else %}No deadline{% endif %}</b></div>
+    </div>
+    {% if user.is_authenticated %}
+      <form method="post" action="{% url 'toggle_bookmark' poll.id %}">
+        {% csrf_token %}
+        <button class="button button-light button-full" type="submit">{% if bookmarked %}★ Saved to bookmarks{% else %}☆ Save this poll{% endif %}</button>
+      </form>
+      {% if user == poll.creator and poll.status != "closed" %}
+        <form method="post" action="{% url 'close_poll' poll.id %}" class="side-action">
+          {% csrf_token %}
+          <button class="button button-outline button-full" type="submit" data-confirm="Close this poll? Voting will stop.">Close my poll</button>
+        </form>
+      {% endif %}
+      <details class="report-box">
+        <summary>Report this poll</summary>
+        <form method="post" action="{% url 'report_poll' poll.id %}">
+          {% csrf_token %}{{ report_form.as_p }}
+          <button class="button button-outline button-full" type="submit">Send report</button>
+        </form>
+      </details>
+    {% endif %}
+  </aside>
+</section>
+{% endblock %}
+
+{% block scripts %}
+  {{ chart_data|json_script:"chart-data" }}
+  <script>
+    (function () {
+      const node = document.getElementById("chart-data");
+      const canvas = document.getElementById("resultsChart");
+      if (!node || !canvas || typeof Chart === "undefined") return;
+      const rows = JSON.parse(node.textContent);
+      new Chart(canvas, {
+        type: "doughnut",
+        data: {
+          labels: rows.map(item => item.label),
+          datasets: [{
+            data: rows.map(item => item.percentage),
+            borderWidth: 3,
+            borderColor: "#ffffff",
+            backgroundColor: ["#6658e8", "#18a999", "#f2a65a", "#4b8bd8", "#d96c9d", "#8c78bd", "#7d9d83", "#d18b63"]
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { position: "bottom", labels: { usePointStyle: true, padding: 18 } },
+            tooltip: { callbacks: { label: context => `${context.label}: ${Number(context.raw).toFixed(1)}%` } }
+          }
+        }
+      });
+    })();
+  </script>
+{% endblock %}
