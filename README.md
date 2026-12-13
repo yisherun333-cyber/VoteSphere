@@ -1,57 +1,166 @@
-# VoteSphere — CS50W Capstone
+ 
+VoteSphere
 
-VoteSphere is a responsive public-opinion and decision-making platform. Users can create structured polls, participate in different voting methods, inspect visual results, and discuss the question attached to a poll. The application is designed around the lifecycle of a decision: framing a question, collecting structured responses, understanding the distribution of opinions, and keeping a focused discussion connected to the result.
+A tool for setting up and voting in polls, along with commenting on polls to express views, was created as part of my CS50 Web Programming with Python and JavaScript final project.
 
-## Distinctiveness and Complexity
+The idea for VoteSphere arose from my recollection of a process for electing a school president. Whilst deciding on what to create for my project I recognised that developing an online tool for setting up and voting in polls could allow people to easily set up elections, as well as asking questions and gathering opinions.
 
-VoteSphere is distinct from the earlier CS50W projects because its central purpose is not social networking, e-commerce, a wiki, or an email client. It is a structured polling and decision-support application. Users do not follow one another, build social feeds, or exchange private messages. Instead, the main objects are polls, answer options, votes, ranked selections, result summaries, and moderation reports. Discussion is attached to a specific poll so that comments provide context for a decision rather than becoming a general-purpose social network.
+Whilst contemplating how to utilise such a tool, I recognised that it could be used for many purposes. For instance, students could use VoteSphere to gather opinions on various topics and make decisions for a group, rather than just producing something for a piece of coursework. I wanted to create something which could be of real use to people.
 
-The application is more complex than a simple poll form because it supports three voting methods: single-choice, multiple-choice, and ranked-choice voting. Each method has different validation rules. Single-choice voting accepts exactly one option, multiple-choice voting accepts a set of valid options, and ranked-choice voting stores an explicit order for the selected options. The server validates every submitted option against the poll's own option set. It also checks that ranked positions are unique and consecutive. These checks are performed on the server rather than trusting browser-side JavaScript.
+As mentioned above, I called my new system VoteSphere. Alongside allowing users to set up and vote in polls I also wanted to provide tools which enabled people to communicate with each other.
 
-Vote integrity is an important part of the design. A vote belongs to one authenticated user and one poll. A database uniqueness constraint prevents the same user from creating multiple vote records for the same poll. A second uniqueness constraint prevents the same option from being selected twice in one vote. The vote and its selections are saved inside a database transaction, so the application does not intentionally leave a partially saved vote. The view also handles a database integrity error in case two requests attempt to create a vote at nearly the same time.
+Overview
 
-The data model contains several related entities. A category organizes polls. A poll belongs to its creator and category. Each poll has multiple options. A vote connects a user to a poll, while vote selections connect that vote to the chosen options and, when appropriate, their ranking positions. Comments belong to a poll and an author. Bookmarks connect users to polls they want to revisit. Reports record moderation concerns, and notifications inform poll creators about new votes or comments. These relationships create a meaningful relational database design rather than storing everything in one table.
+People can both set up and vote in polls using VoteSphere. After voting they can then look at poll results and add comments to express their views or comment on polls. Users can also favourite polls for future reference. Alerts can also be sent to users, and each user can access their own area, called a dashboard, to see details relating to their use of VoteSphere.
 
-The results page calculates the number of selections for each option and the percentage of total votes represented by each option. It also renders a JavaScript-powered Chart.js visualization. The interface includes search, category filtering, sorting by newest or popularity, a user dashboard, voting history, bookmarks, contextual discussion, poll closing, and reporting. Polls can have a closing date, and the server stops accepting votes after that date even if the poll's stored status has not yet been manually changed. Public and unlisted visibility options provide different discovery behavior.
+Whilst most online poll tools simply gather responses to polls, I wanted to go further than this. Providing extra facilities allowed me to create a system where people could both share and discuss their views and remain informed about VoteSphere.
 
-JavaScript is used for responsive navigation, confirmation before closing a poll, ranked-choice input validation, and interactive result charts. Django handles authentication, authorization, form validation, database operations, routing, and server-side vote integrity. The design is mobile-responsive and uses a custom stylesheet rather than relying on a prebuilt application template.
+Features
 
-## Files and folders
+User Accounts
 
-- `manage.py`: Django command-line entry point.
-- `requirements.txt`: Python dependencies required to run the application.
-- `.gitignore`: Excludes local databases, Python cache files, virtual environments, and generated files from Git.
-- `config/settings.py`: Project settings, installed applications, middleware, templates, database, timezone, and static-file configuration.
-- `config/urls.py`: Root URL configuration, including the admin and polls application.
-- `config/asgi.py` and `config/wsgi.py`: ASGI and WSGI application entry points.
-- `polls/models.py`: Database models for categories, polls, options, votes, selections, comments, bookmarks, reports, and notifications.
-- `polls/forms.py`: Server-side forms and validation for poll creation, comments, and reports.
-- `polls/views.py`: Application logic for the homepage, poll discovery, creation, voting, results, comments, bookmarks, reports, dashboard, and notifications.
-- `polls/urls.py`: URL patterns for the polling application.
-- `polls/admin.py`: Django administration configuration for managing polls and related records.
-- `polls/tests.py`: Automated tests for homepage access, poll details, login requirements, and vote integrity.
-- `templates/base.html`: Shared layout, navigation, messages, and footer.
-- `templates/polls/`: Homepage, poll discovery, poll creation, poll details, dashboard, notifications, and reusable poll cards.
-- `templates/registration/`: Login and registration pages.
-- `static/css/style.css`: Responsive visual design and layout.
-- `static/js/app.js`: Client-side navigation and interaction behavior.
-- `db.sqlite3`: Created locally after database migrations; it is intentionally excluded from Git.
+Users can set up an account and then log onto VoteSphere. User specific accounts enable voting, commenting and favouriting to be linked to individuals.
 
-## How to run the application
+Users can also access their own dashboard to see details of their use of VoteSphere.
 
-1. Install Python and Django. From the project directory, run `python -m pip install -r requirements.txt`.
-2. Create the database tables with `python manage.py makemigrations polls` followed by `python manage.py migrate`.
-3. Create an administrator account with `python manage.py createsuperuser`.
-4. Add categories in the Django admin at `/admin/`. Example categories include Education, Technology, Science, Sports, and Society.
-5. Start the development server with `python manage.py runserver 0.0.0.0:8000`.
-6. Open `http://127.0.0.1:8000/` in the browser on the same device. When testing from another device on the same network, use the development device's local IP address and configure `ALLOWED_HOSTS` appropriately.
+Setting up and Browsing Polls
 
-The development server is intended for local development and demonstration, not production deployment. The project uses SQLite by default. Chart.js is loaded from its public CDN, so the interactive chart requires an internet connection; the numerical result list remains available as part of the page.
+Users can set up their own polls by specifying a question and options for responses. Polls can then be grouped under specific categories to aid searching for polls relating to specific areas.
 
-## Additional information for course staff
+The home page provides general information about VoteSphere. Users can browse polls and open these polls to see further details.
 
-Create at least a few categories through the admin interface before recording the demonstration. Register two or more ordinary accounts to demonstrate that one account can create a poll while another account votes and comments. Demonstrate the single-choice, multiple-choice, and ranked-choice flows, then show the results chart, dashboard, bookmarks, notifications, and poll closing. The admin interface can be used to review reports.
+Voting
 
-The application requires authentication to vote, comment, bookmark, and report content. A user can vote only once per poll. Poll creators can close their own polls. Polls marked unlisted are not shown in public discovery. This is a course demonstration project and has not been configured for production hosting, email delivery, or high-volume traffic.
+I wanted to provide users with multiple options for voting in polls. Consequently, VoteSphere allows users to vote in three different ways:
 
-Before deployment, set a private `DJANGO_SECRET_KEY` environment variable, set `DJANGO_DEBUG=False`, configure secure hosts and HTTPS settings, and use a production-grade database and web server. The fallback key in the development settings is for local coursework only and must not be used for a public deployment.
+Single option: Users pick one option from a list of options.
+
+Multiple options: Users can select more than one option where permitted.
+
+Ranking: Users rank options in order of preference.
+
+I added the ranking facility to provide a novel approach, as most online polls only allow users to select a single response. Ranking lets users specify their preferred order, for example stating their top and second preference.
+
+Poll Results
+
+Once users have voted in a poll they can then look at the results. For each poll option, VoteSphere provides details of how many votes were cast for that option, along with percentage information.
+
+Graphical representations are also provided to assist in analysing poll results.
+
+Comments
+
+Whilst VoteSphere identifies which options users vote for, it does not always show why people make certain choices. To overcome this limitation I added functionality which allows users to add comments to explain their voting decisions and to comment on polls.
+
+This facilitates discussion between users and helps people to understand the reasoning for others' voting choices.
+
+Favourites
+
+Users can favourite polls to save them for later, avoiding the need to re-search for polls which they wish to revisit.
+
+Alerts
+
+VoteSphere provides alerts to notify users of relevant events occurring on the system. This avoids the need for users to constantly visit various areas of VoteSphere to check for updates.
+
+Reporting
+
+Users can also use VoteSphere to report on content which they feel should be highlighted for further investigation.
+
+User Area and Poll Groupings
+
+As explained above, users can access their own user area to see details of their use of VoteSphere. Polls can also be grouped together, facilitating easy browsing.
+
+What's special about VoteSphere?
+
+Rather than just providing an online system for posing questions and allowing others to respond to them, I wanted to develop a system which integrated a range of complementary facilities.
+
+Support for three distinct voting options, including ranking, was a key element of my design. As each voting type operates in a different way, VoteSphere must recognise different ways in which users can vote and correctly analyse poll results.
+
+As outlined above, VoteSphere also integrates a range of facilities, allowing users to both set up polls and then vote in them. Users can then add comments to express their views on polls and favourite polls or receive alerts regarding VoteSphere activity.
+
+Combining these facilities enables a more comprehensive system than a basic online polling tool.
+
+Alongside this, developing VoteSphere enabled me to utilise and learn about a variety of web-related tools, such as databases, user login facilities, server-side processes and web page design.
+
+Tools
+
+Various tools were used to construct VoteSphere:
+
+Python: For implementing VoteSphere functionality.
+
+Django: As the back-end for VoteSphere. Django manages VoteSphere functionality, maps URLs, interacts with a database and handles user logins. It also provides web page views.
+
+HTML: To define web pages.
+
+CSS: To define how web pages appear.
+
+JavaScript: To support front-end functionality.
+
+SQLite: As the database during VoteSphere development.
+
+Git and GitHub: For managing versions of, and storing, VoteSphere source code.
+
+Structure
+
+VoteSphere utilises the standard structure for Django projects. Specific files and directories are used to manage different elements of VoteSphere:
+
+"manage.py" holds commands and launches VoteSphere's development server.
+
+"polls/" holds VoteSphere application code, amongst other things.
+
+"templates/" holds HTML files defining web pages.
+
+"templates/polls/" defines web pages for the VoteSphere home page, list of polls, individual polls, poll setup, user area and alerts.
+
+"templates/registration/" defines web pages for logging on to, and setting up, user accounts.
+
+"static/" holds static VoteSphere resources, such as style sheets and JavaScript code.
+
+"static/css/" holds style sheet files for VoteSphere.
+
+"static/js/" holds JavaScript files for supporting VoteSphere's front-end.
+
+"db.sqlite3" holds the local database.
+
+Running VoteSphere
+
+To run VoteSphere on your own computer, you should:
+
+1. Download or clone VoteSphere source code from its GitHub site.
+
+2. Open a terminal window in the folder containing the "manage.py" file, which controls VoteSphere.
+
+3. Ensure that Python and any necessary software packages are installed on your computer.
+
+4. Run database migrations by entering the following command in the terminal:
+
+python manage.py migrate
+
+Then launch VoteSphere's development server using:
+
+python manage.py runserver
+
+Finally, open the address given in the terminal in your web browser.
+
+VoteSphere will then be available for use.
+
+Other Potential Applications Within Schools
+
+As noted above, thinking about how VoteSphere could be used led me to recognise other potential applications for this system within schools.
+
+For instance, students could use VoteSphere to both vote in school elections and comment on school related issues. Groups of students and classes could also use VoteSphere to gather opinions on specific topics or suggestions.
+
+I believe that systems similar to VoteSphere could provide a structured method for gathering opinions and encourage students to become involved in making decisions relating to their school.
+
+Whilst VoteSphere was developed as part of my CS50 Web project, I wanted to make sure that my concept went beyond this. Ideally, I hope that systems like VoteSphere could be used in schools and other groups and communities to provide a straightforward means for people to communicate their views and collectively decide upon courses of action.
+
+In Summary
+
+I was able to transform an idea generated from my own experience at school into a functioning web-based system. Throughout doing so I learnt how to integrate a range of facilities to form a unified system.
+
+Importantly, I was able to create something which I believe has wider practical applications beyond those relating solely to education.
+
+VoteSphere Video
+
+Below is a video showing some of the key facilities of VoteSphere, including setting up polls, voting and viewing poll results, along with other system facilities.
+
+[https://youtu.be/VwIIHGbBnss?si=fXKZwp5Dk71YUv17]
