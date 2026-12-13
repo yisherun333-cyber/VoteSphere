@@ -71,15 +71,17 @@ As explained above, users can access their own user area to see details of their
 
 Distinctiveness and Complexity
 
-Rather than just providing an online system for posing questions and allowing others to respond to them, I wanted to develop a system which integrated a range of complementary facilities.
+VoteSphere is more than a basic online polling website. I wanted to develop a system that allows people not only to create polls and vote, but also to discuss opinions, save polls, and receive notifications about relevant activity. Bringing these facilities together makes VoteSphere useful for group decisions, school elections, and gathering opinions.
 
-Support for three distinct voting options, including ranking, was a key element of my design. As each voting type operates in a different way, VoteSphere must recognise different ways in which users can vote and correctly analyse poll results.
+One of the main features that makes VoteSphere distinctive is its support for three different voting methods: single choice, multiple choice, and ranked choice. Each method requires different voting logic. For example, single-choice voting records one selected option, multiple-choice voting allows several selections, and ranked-choice voting records the order of a user's preferences. The application must handle these different responses correctly when calculating and displaying results.
 
-As outlined above, VoteSphere also integrates a range of facilities, allowing users to both set up polls and then vote in them. Users can then add comments to express their views on polls and favourite polls or receive alerts regarding VoteSphere activity.
+The project is also technically complex because it combines several parts of web development. Django handles the server-side logic, URL routing, user authentication, and communication with the database. The database stores information about users, polls, options, votes, comments, bookmarks, and notifications. I also used database constraints and validation to help maintain data consistency and prevent duplicate voting.
 
-Combining these facilities enables a more comprehensive system than a basic online polling tool.
+Another important part is the connection between the back end and the front end. JavaScript supports interactive features, while Chart.js is used to present voting results in graphical form. The application also provides user-specific dashboards, notifications, and bookmarking facilities.
 
-Alongside this, developing VoteSphere enabled me to utilise and learn about a variety of web-related tools, such as databases, user login facilities, server-side processes and web page design.
+Developing VoteSphere required bringing these different components together so that they work as one application. Through this project, I learned how to design database relationships, implement different voting methods, manage user interactions, and connect front-end and back-end functionality.
+
+
 
 Tools
 
